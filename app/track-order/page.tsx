@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Order, readStorage } from "@/lib/data";
+
+interface TrackedOrder {
+  orderCode: string;
+  items: { id: number; name: string; quantity: number; unitPrice: number }[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  status: string;
+  statusLabel: string;
+  createdAt: string;
+}
 
 export default function TrackOrderPage() {
   const [orderIdInput, setOrderIdInput] = useState("");
@@ -10,24 +20,43 @@ export default function TrackOrderPage() {
   const [submitted, setSubmitted] = useState(false);
   const [touched, setTouched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const [foundOrder, setFoundOrder] = useState<Order | null>(null);
+  const [foundOrder, setFoundOrder] = useState<TrackedOrder | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const error = !orderIdInput.trim() ? "Please enter your order ID." : "";
   const showError = Boolean((touched || submitted) && error);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
     if (error) return;
+
     setIsSearching(true);
-    window.setTimeout(() => {
+    setApiError(null);
+    setFoundOrder(null);
+
+    try {
       const normalized = orderIdInput.trim().toUpperCase();
-      const orders = readStorage<Order[]>("tazaOrders", []);
-      const match = orders.find((item) => item.id === normalized) ?? null;
-      setFoundOrder(match);
+      const res = await fetch(`/api/orders/${encodeURIComponent(normalized)}`);
+      if (res.status === 404) {
+        setFoundOrder(null);
+        setSearched(true);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        setApiError(data.error ?? "Unable to look up this order right now.");
+        setSearched(true);
+        return;
+      }
+      setFoundOrder(data.order);
       setSearched(true);
+    } catch {
+      setApiError("Unable to reach the server. Please try again.");
+      setSearched(true);
+    } finally {
       setIsSearching(false);
-    }, 300);
+    }
   };
 
   return (
@@ -74,18 +103,22 @@ export default function TrackOrderPage() {
         </form>
 
         <div className="track-result">
-          {searched && !foundOrder && (
+          {searched && apiError && (
+            <div className="notice show">{apiError}</div>
+          )}
+
+          {searched && !apiError && !foundOrder && (
             <div className="notice show">
-              We couldn&apos;t find this order ID in this browser. Please check
-              the ID and try again.
+              We couldn&apos;t find this order ID. Please check the ID and try
+              again.
             </div>
           )}
 
           {foundOrder && (
             <div className="track-status">
-              <h3>Order received</h3>
+              <h3>{foundOrder.statusLabel}</h3>
               <p>
-                <strong>Order ID:</strong> {foundOrder.id}
+                <strong>Order ID:</strong> {foundOrder.orderCode}
               </p>
               <p>
                 <strong>Items:</strong>
@@ -101,15 +134,14 @@ export default function TrackOrderPage() {
                 <strong>Total:</strong> ₹{foundOrder.total}
               </p>
               <p>
-                <strong>Status:</strong> {foundOrder.status}
+                <strong>Status:</strong> {foundOrder.statusLabel}
               </p>
               <p>
                 <strong>Placed:</strong>{" "}
-                {new Date(foundOrder.date).toLocaleString()}
+                {new Date(foundOrder.createdAt).toLocaleString()}
               </p>
               <p className="capacity-note">
-                This is a demonstration tracking system. It does not provide
-                live delivery updates.
+                Order status is loaded directly from our database.
               </p>
             </div>
           )}

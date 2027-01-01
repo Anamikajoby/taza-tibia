@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { DELIVERY_FEE, Order, readStorage, saveStorage } from "@/lib/data";
+import { DELIVERY_FEE } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
 import EmptyState from "@/components/EmptyState";
 
@@ -14,6 +14,7 @@ export default function CartPage() {
   const [checkoutInfo, setCheckoutInfo] = useState<{
     empty?: boolean;
     orderId?: string;
+    error?: string;
   } | null>(null);
 
   const subtotal = cart.reduce(
@@ -23,32 +24,46 @@ export default function CartPage() {
   const delivery = subtotal > 0 ? DELIVERY_FEE : 0;
   const total = subtotal + delivery;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (cart.length === 0) {
       setCheckoutInfo({ empty: true });
       return;
     }
 
     setIsSubmitting(true);
-    window.setTimeout(() => {
-      const orderId = "TAZ" + Math.floor(100000 + Math.random() * 900000);
-      const order: Order = {
-        id: orderId,
-        items: cart,
-        total: subtotal + DELIVERY_FEE,
-        status: "Order received",
-        date: new Date().toISOString(),
-      };
+    setCheckoutInfo(null);
 
-      const orders = readStorage<Order[]>("tazaOrders", []);
-      orders.push(order);
-      saveStorage("tazaOrders", orders);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cart.map((item) => ({
+            menuItemId: item.id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
 
+      const data = await res.json();
+      if (!res.ok) {
+        setCheckoutInfo({
+          error: data.error ?? "Failed to place order. Please try again.",
+        });
+        return;
+      }
+
+      const orderCode: string = data.order.orderCode;
       clearCart();
-      setCheckoutInfo({ orderId });
+      setCheckoutInfo({ orderId: orderCode });
+      showToast(`Order ${orderCode} placed successfully.`);
+    } catch {
+      setCheckoutInfo({
+        error: "Unable to reach the server. Please try again.",
+      });
+    } finally {
       setIsSubmitting(false);
-      showToast(`Order ${orderId} placed successfully.`);
-    }, 350);
+    }
   };
 
   return (
@@ -171,6 +186,8 @@ export default function CartPage() {
             <div className="notice show">
               {checkoutInfo.empty ? (
                 "Your basket is empty. Add something from our menu first."
+              ) : checkoutInfo.error ? (
+                checkoutInfo.error
               ) : (
                 <>
                   Your order has been placed successfully.

@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Category, Product, products } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { Category, Product } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
 import EmptyState from "@/components/EmptyState";
 
@@ -11,12 +11,53 @@ const categories: Category[] = ["All", "Coffee", "Desserts", "Food"];
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
   const [addedId, setAddedId] = useState<number | null>(null);
+  const [items, setItems] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { addToCart, showToast } = useApp();
 
-  const filteredProducts =
-    selectedCategory === "All"
-      ? products
-      : products.filter((p) => p.category === selectedCategory);
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setError(null);
+
+    const query =
+      selectedCategory === "All"
+        ? ""
+        : `?category=${encodeURIComponent(selectedCategory)}`;
+
+    fetch(`/api/menu${query}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error("Could not load the menu right now.");
+        }
+        return res.json();
+      })
+      .then((data: { items: Product[] }) => {
+        if (active) {
+          setItems(data.items ?? []);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load the menu right now."
+          );
+          setItems([]);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedCategory]);
+
+  const filteredProducts = items;
 
   const handleAdd = (product: Product) => {
     addToCart(product);
@@ -50,7 +91,15 @@ export default function MenuPage() {
       </div>
 
       <div className="menu-grid reveal">
-        {filteredProducts.length === 0 ? (
+        {isLoading ? (
+          <div style={{ gridColumn: "1 / -1", padding: "32px 0", textAlign: "center" }}>
+            <span className="spinner" aria-hidden="true" /> Loading menu...
+          </div>
+        ) : error ? (
+          <div style={{ gridColumn: "1 / -1" }}>
+            <div className="notice show">{error}</div>
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div style={{ gridColumn: "1 / -1" }}>
             <EmptyState
               icon="🍽️"

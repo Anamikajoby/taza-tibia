@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import {
-  Reservation,
-  SLOT_CAPACITY,
-  getToday,
-  readStorage,
-  saveStorage,
-} from "@/lib/data";
+import { SLOT_CAPACITY, getToday } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
 
 const timeSlots = [
@@ -71,7 +65,7 @@ export default function ReservationPage() {
     error?: string;
   } | null>(null);
 
-  const checkAvailability = () => {
+  const checkAvailability = async () => {
     setConfirmation(null);
     const guestCount = Number(guests);
 
@@ -87,25 +81,33 @@ export default function ReservationPage() {
       return;
     }
 
-    const reservations = readStorage<Reservation[]>("tazaReservations", []);
-    const bookedGuests = reservations
-      .filter((item) => item.date === date && item.time === time)
-      .reduce((sum, item) => sum + Number(item.guests), 0);
-
-    const remaining = SLOT_CAPACITY - bookedGuests;
-
-    if (guestCount > remaining || remaining <= 0) {
-      setAvailabilityMsg(
-        "Sorry, there are not enough seats available for this time slot. Please choose another time."
+    try {
+      const res = await fetch(
+        `/api/reservations/availability?date=${encodeURIComponent(date)}&timeSlot=${encodeURIComponent(time)}`
       );
-    } else {
-      setAvailabilityMsg(
-        `Good news! Reservations are available for ${guestCount} guest(s). ${remaining} seats are currently available before your booking.`
-      );
+      const data = await res.json();
+      if (!res.ok) {
+        setAvailabilityMsg(data.error ?? "Unable to check availability.");
+        return;
+      }
+
+      const remaining = Number(data.remainingSeats ?? 0);
+
+      if (guestCount > remaining || remaining <= 0) {
+        setAvailabilityMsg(
+          "Sorry, there are not enough seats available for this time slot. Please choose another time."
+        );
+      } else {
+        setAvailabilityMsg(
+          `Good news! Reservations are available for ${guestCount} guest(s). ${remaining} seats are currently available before your booking.`
+        );
+      }
+    } catch {
+      setAvailabilityMsg("Unable to reach the server. Please try again.");
     }
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
     setAvailabilityMsg(null);
@@ -123,40 +125,41 @@ export default function ReservationPage() {
       return;
     }
 
-    const reservations = readStorage<Reservation[]>("tazaReservations", []);
-    const bookedGuests = reservations
-      .filter((item) => item.date === date && item.time === time)
-      .reduce((sum, item) => sum + Number(item.guests), 0);
-
-    if (bookedGuests + guestCount > SLOT_CAPACITY) {
-      setConfirmation({
-        error:
-          "Sorry, this time slot no longer has enough seats. Please choose another time.",
-      });
-      return;
-    }
-
-    const reservationId = "RES" + Math.floor(100000 + Math.random() * 900000);
     setIsSubmitting(true);
-    window.setTimeout(() => {
-      reservations.push({
-        id: reservationId,
-        name: trimmedName,
-        phone: trimmedPhone,
-        date,
-        time,
-        guests: guestCount,
-        occasion,
-        notes: notes.trim(),
-      });
-      saveStorage("tazaReservations", reservations);
+    setConfirmation(null);
 
+    try {
+      const res = await fetch("/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          phone: trimmedPhone,
+          date,
+          timeSlot: time,
+          guests: guestCount,
+          occasion,
+          specialRequests: notes.trim(),
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setConfirmation({
+          error:
+            data.error ??
+            "Sorry, this time slot no longer has enough seats. Please choose another time.",
+        });
+        return;
+      }
+
+      const saved = data.reservation;
       setConfirmation({
-        id: reservationId,
-        name: trimmedName,
-        guests: guestCount,
-        date,
-        time,
+        id: saved.id,
+        name: saved.name,
+        guests: saved.guests,
+        date: saved.date,
+        time: saved.timeSlot,
       });
 
       setName("");
@@ -168,9 +171,14 @@ export default function ReservationPage() {
       setNotes("");
       setSubmitted(false);
       setTouched({});
+      showToast(`Reservation ${saved.id} confirmed!`);
+    } catch {
+      setConfirmation({
+        error: "Unable to reach the server. Please try again.",
+      });
+    } finally {
       setIsSubmitting(false);
-      showToast(`Reservation ${reservationId} confirmed!`);
-    }, 350);
+    }
   };
 
   return (

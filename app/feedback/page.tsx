@@ -1,26 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 
-const guestReviews = [
-  {
-    name: "Ananya",
-    text: "A lovely place to spend a slow afternoon. The coffee was wonderful and the atmosphere felt like home.",
-  },
-  {
-    name: "Rahul",
-    text: "The food was fresh, the staff were welcoming and the whole experience was lovely.",
-  },
-  {
-    name: "Meera",
-    text: "A cosy little café with great desserts. Definitely coming back!",
-  },
-];
+interface Review {
+  id: number;
+  name: string;
+  rating: number;
+  message: string;
+  createdAt?: string;
+}
 
 export default function FeedbackPage() {
   const { showToast } = useApp();
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [rating, setRating] = useState("");
@@ -29,6 +24,24 @@ export default function FeedbackPage() {
   const [submitted, setSubmitted] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/feedback")
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: { reviews: Review[] }) => {
+        if (active) setReviews(data.reviews ?? []);
+      })
+      .catch(() => {
+        if (active) setReviews([]);
+      })
+      .finally(() => {
+        if (active) setReviewsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const markTouched = (field: string) =>
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -41,13 +54,38 @@ export default function FeedbackPage() {
   const showError = (field: string) =>
     Boolean((touched[field] || submitted) && errors[field]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
+
     setIsSubmitting(true);
+    setMessage(null);
     const trimmedName = name.trim();
-    window.setTimeout(() => {
+
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: email.trim(),
+          rating: Number(rating),
+          message: text.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(
+          data.error ?? "Failed to submit feedback. Please try again."
+        );
+        return;
+      }
+
+      if (data.review) {
+        setReviews((prev) => [data.review as Review, ...prev]);
+      }
+
       setMessage(
         `Thank you, ${trimmedName}! We appreciate you taking the time to share your experience.`
       );
@@ -57,9 +95,12 @@ export default function FeedbackPage() {
       setText("");
       setSubmitted(false);
       setTouched({});
-      setIsSubmitting(false);
       showToast("Feedback sent. Thank you!");
-    }, 350);
+    } catch {
+      setMessage("Unable to reach the server. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -169,13 +210,26 @@ export default function FeedbackPage() {
           <h3>A little love from our guests</h3>
 
           <div className="review-grid single-column">
-            {guestReviews.map((review) => (
-              <div key={review.name} className="review">
-                <div className="stars">★★★★★</div>
-                <p>&ldquo;{review.text}&rdquo;</p>
-                <strong>— {review.name}</strong>
-              </div>
-            ))}
+            {reviewsLoading ? (
+              <p className="capacity-note">
+                <span className="spinner" aria-hidden="true" /> Loading
+                reviews...
+              </p>
+            ) : reviews.length === 0 ? (
+              <p className="capacity-note">
+                No reviews yet. Be the first to share your experience!
+              </p>
+            ) : (
+              reviews.map((review) => (
+                <div key={review.id} className="review">
+                  <div className="stars">
+                    {"★".repeat(Math.max(1, Math.min(5, review.rating)))}
+                  </div>
+                  <p>&ldquo;{review.message}&rdquo;</p>
+                  <strong>— {review.name}</strong>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
