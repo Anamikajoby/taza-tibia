@@ -7,7 +7,8 @@ import { useApp } from "@/components/AppProvider";
 import EmptyState from "@/components/EmptyState";
 
 export default function CartPage() {
-  const { cart, changeQuantity, removeFromCart, clearCart } = useApp();
+  const { cart, changeQuantity, removeFromCart, clearCart, showToast } =
+    useApp();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutInfo, setCheckoutInfo] = useState<{
     empty?: boolean;
@@ -45,11 +46,15 @@ export default function CartPage() {
       clearCart();
       setCheckoutInfo({ orderId });
       setIsSubmitting(false);
+      showToast(`Order ${orderId} placed successfully.`);
     }, 350);
   };
 
   return (
     <main>
+      <Link href="/menu" className="back-link">
+        ← Back to Menu
+      </Link>
       <div className="eyebrow animate-enter animate-delay-1">Your little collection</div>
       <h2 className="animate-enter animate-delay-2">Your basket.</h2>
       <p className="menu-intro">
@@ -106,7 +111,16 @@ export default function CartPage() {
                   <button
                     type="button"
                     className="remove-btn"
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Remove "${item.name}" from your basket?`
+                        )
+                      ) {
+                        removeFromCart(item.id);
+                        showToast(`Removed "${item.name}" from your basket.`);
+                      }
+                    }}
                   >
                     Remove item
                   </button>

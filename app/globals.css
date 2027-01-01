@@ -1128,3 +1128,66 @@ input[type="radio"]:active {
   margin: 8px 0 22px;
   font-size: 14px;
 }
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  animation: fadeSlideIn 220ms ease-out;
+  max-width: 320px;
+}
+
+/* Inline form validation errors */
+.field-error {
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+body.dark .field-error {
+  color: #fda29b;
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+body.dark .field input[aria-invalid="true"],
+body.dark .field select[aria-invalid="true"],
+body.dark .field textarea[aria-invalid="true"] {
+  border-color: #fda29b;
+}
+
+/* Back link on subpages */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}

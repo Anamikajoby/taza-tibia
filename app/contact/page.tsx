@@ -1,8 +1,11 @@
-"use client";
+import Link from "next/link";
 
 export default function ContactPage() {
   return (
     <main>
+      <Link href="/" className="back-link">
+        ← Back to Welcome
+      </Link>
       <div className="eyebrow animate-enter animate-delay-1">Come say hello</div>
       <h2 className="animate-enter animate-delay-2">Find your way to us.</h2>
       <p className="menu-intro">
@@ -37,18 +40,14 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <button
-            type="button"
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Fort+Kochi+Kerala"
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn"
-            onClick={() =>
-              window.open(
-                "https://www.google.com/maps/search/?api=1&query=Fort+Kochi+Kerala",
-                "_blank"
-              )
-            }
           >
             Get directions
-          </button>
+          </a>
         </div>
 
         <iframe

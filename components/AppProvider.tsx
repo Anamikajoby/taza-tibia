@@ -12,6 +12,7 @@ interface AppContextValue {
   changeQuantity: (productId: number, change: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
+  showToast: (message: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -19,6 +20,15 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isDark, setIsDark] = useState(false);
+  const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
+
+  const showToast = (message: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, message }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3000);
+  };
 
   useEffect(() => {
     setCart(readStorage<CartItem[]>("tazaCart", []));
@@ -94,9 +104,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         changeQuantity,
         removeFromCart,
         clearCart,
+        showToast,
       }}
     >
       {children}
+      {toasts.length > 0 && (
+        <div className="toast-container" role="status" aria-live="polite">
+          {toasts.map((toast) => (
+            <div key={toast.id} className="toast">
+              {toast.message}
+            </div>
+          ))}
+        </div>
+      )}
     </AppContext.Provider>
   );
 }

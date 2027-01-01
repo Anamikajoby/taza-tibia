@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { useApp } from "@/components/AppProvider";
 
 const guestReviews = [
   {
@@ -18,15 +20,31 @@ const guestReviews = [
 ];
 
 export default function FeedbackPage() {
+  const { showToast } = useApp();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [rating, setRating] = useState("");
   const [text, setText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState<string | null>(null);
+
+  const markTouched = (field: string) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const errors: Record<string, string> = {};
+  if (!name.trim()) errors.name = "Please enter your name.";
+  if (!rating) errors.rating = "Please choose a rating.";
+  if (!text.trim()) errors.text = "Please share a few words about your visit.";
+
+  const showError = (field: string) =>
+    Boolean((touched[field] || submitted) && errors[field]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) return;
     setIsSubmitting(true);
     const trimmedName = name.trim();
     window.setTimeout(() => {
@@ -37,12 +55,18 @@ export default function FeedbackPage() {
       setEmail("");
       setRating("");
       setText("");
+      setSubmitted(false);
+      setTouched({});
       setIsSubmitting(false);
+      showToast("Feedback sent. Thank you!");
     }, 350);
   };
 
   return (
     <main>
+      <Link href="/" className="back-link">
+        ← Back to Welcome
+      </Link>
       <div className="eyebrow animate-enter animate-delay-1">We&apos;d love to hear from you</div>
       <h2 className="animate-enter animate-delay-2">How was your visit?</h2>
       <p className="menu-intro">
@@ -53,7 +77,7 @@ export default function FeedbackPage() {
         <div className="panel">
           <h3>Share your experience</h3>
 
-          <form className="feedback-form" onSubmit={handleSubmit}>
+          <form className="feedback-form" onSubmit={handleSubmit} noValidate>
             <div className="form-grid">
               <div className="field">
                 <label htmlFor="feedbackName">Your name</label>
@@ -63,7 +87,12 @@ export default function FeedbackPage() {
                   placeholder="Your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  onBlur={() => markTouched("name")}
+                  aria-invalid={showError("name")}
                 />
+                {showError("name") && (
+                  <span className="field-error">{errors.name}</span>
+                )}
               </div>
 
               <div className="field">
@@ -84,6 +113,8 @@ export default function FeedbackPage() {
                   required
                   value={rating}
                   onChange={(e) => setRating(e.target.value)}
+                  onBlur={() => markTouched("rating")}
+                  aria-invalid={showError("rating")}
                 >
                   <option value="">Choose a rating</option>
                   <option value="5">Excellent – 5/5</option>
@@ -92,6 +123,9 @@ export default function FeedbackPage() {
                   <option value="2">Could be better – 2/5</option>
                   <option value="1">Poor – 1/5</option>
                 </select>
+                {showError("rating") && (
+                  <span className="field-error">{errors.rating}</span>
+                )}
               </div>
 
               <div className="field full">
@@ -102,7 +136,12 @@ export default function FeedbackPage() {
                   placeholder="Tell us about your experience..."
                   value={text}
                   onChange={(e) => setText(e.target.value)}
+                  onBlur={() => markTouched("text")}
+                  aria-invalid={showError("text")}
                 />
+                {showError("text") && (
+                  <span className="field-error">{errors.text}</span>
+                )}
               </div>
             </div>
 

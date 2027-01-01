@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import {
   Reservation,
@@ -8,6 +9,7 @@ import {
   readStorage,
   saveStorage,
 } from "@/lib/data";
+import { useApp } from "@/components/AppProvider";
 
 const timeSlots = [
   "09:00 AM",
@@ -27,6 +29,7 @@ const timeSlots = [
 const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export default function ReservationPage() {
+  const { showToast } = useApp();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -35,6 +38,28 @@ export default function ReservationPage() {
   const [occasion, setOccasion] = useState("Just a visit");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    setMinDate(getToday());
+  }, []);
+
+  const markTouched = (field: string) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const errors: Record<string, string> = {};
+  if (!name.trim()) errors.name = "Please enter your name.";
+  if (!phone.trim()) errors.phone = "Please enter a phone number.";
+  if (!date) errors.date = "Please choose a date.";
+  else if (minDate && date < minDate)
+    errors.date = "Please select today or a future date.";
+  if (!time) errors.time = "Please choose a preferred time.";
+  if (!guests) errors.guests = "Please choose the number of guests.";
+
+  const showError = (field: string) =>
+    Boolean((touched[field] || submitted) && errors[field]);
 
   const [availabilityMsg, setAvailabilityMsg] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
@@ -45,12 +70,6 @@ export default function ReservationPage() {
     time?: string;
     error?: string;
   } | null>(null);
-
-  const [minDate, setMinDate] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    setMinDate(getToday());
-  }, []);
 
   const checkAvailability = () => {
     setConfirmation(null);
@@ -88,7 +107,12 @@ export default function ReservationPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    setSubmitted(true);
     setAvailabilityMsg(null);
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
 
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
@@ -142,12 +166,18 @@ export default function ReservationPage() {
       setGuests("");
       setOccasion("Just a visit");
       setNotes("");
+      setSubmitted(false);
+      setTouched({});
       setIsSubmitting(false);
+      showToast(`Reservation ${reservationId} confirmed!`);
     }, 350);
   };
 
   return (
     <main>
+      <Link href="/" className="back-link">
+        ← Back to Welcome
+      </Link>
       <div className="eyebrow animate-enter animate-delay-1">Save yourself a seat</div>
       <h2 className="animate-enter animate-delay-2">Let&apos;s make a little room for you.</h2>
       <p className="menu-intro">
@@ -163,7 +193,7 @@ export default function ReservationPage() {
             availability.
           </p>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="form-grid">
               <div className="field">
                 <label htmlFor="resName">Your name</label>
@@ -173,7 +203,12 @@ export default function ReservationPage() {
                   placeholder="Full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  onBlur={() => markTouched("name")}
+                  aria-invalid={showError("name")}
                 />
+                {showError("name") && (
+                  <span className="field-error">{errors.name}</span>
+                )}
               </div>
 
               <div className="field">
@@ -185,7 +220,12 @@ export default function ReservationPage() {
                   placeholder="Phone number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  onBlur={() => markTouched("phone")}
+                  aria-invalid={showError("phone")}
                 />
+                {showError("phone") && (
+                  <span className="field-error">{errors.phone}</span>
+                )}
               </div>
 
               <div className="field">
@@ -197,7 +237,12 @@ export default function ReservationPage() {
                   min={minDate}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
+                  onBlur={() => markTouched("date")}
+                  aria-invalid={showError("date")}
                 />
+                {showError("date") && (
+                  <span className="field-error">{errors.date}</span>
+                )}
               </div>
 
               <div className="field">
@@ -207,6 +252,8 @@ export default function ReservationPage() {
                   required
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
+                  onBlur={() => markTouched("time")}
+                  aria-invalid={showError("time")}
                 >
                   <option value="">Choose a time</option>
                   {timeSlots.map((slot) => (
@@ -215,6 +262,9 @@ export default function ReservationPage() {
                     </option>
                   ))}
                 </select>
+                {showError("time") && (
+                  <span className="field-error">{errors.time}</span>
+                )}
               </div>
 
               <div className="field">
@@ -224,6 +274,8 @@ export default function ReservationPage() {
                   required
                   value={guests}
                   onChange={(e) => setGuests(e.target.value)}
+                  onBlur={() => markTouched("guests")}
+                  aria-invalid={showError("guests")}
                 >
                   <option value="">Choose guests</option>
                   {guestOptions.map((n) => (
@@ -232,6 +284,9 @@ export default function ReservationPage() {
                     </option>
                   ))}
                 </select>
+                {showError("guests") && (
+                  <span className="field-error">{errors.guests}</span>
+                )}
               </div>
 
               <div className="field">

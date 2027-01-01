@@ -1,16 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Order, readStorage } from "@/lib/data";
 
 export default function TrackOrderPage() {
   const [orderIdInput, setOrderIdInput] = useState("");
   const [searched, setSearched] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [foundOrder, setFoundOrder] = useState<Order | null>(null);
 
+  const error = !orderIdInput.trim() ? "Please enter your order ID." : "";
+  const showError = Boolean((touched || submitted) && error);
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    setSubmitted(true);
+    if (error) return;
     setIsSearching(true);
     window.setTimeout(() => {
       const normalized = orderIdInput.trim().toUpperCase();
@@ -24,6 +32,9 @@ export default function TrackOrderPage() {
 
   return (
     <main>
+      <Link href="/" className="back-link">
+        ← Back to Welcome
+      </Link>
       <div className="eyebrow animate-enter animate-delay-1">A little update</div>
       <h2 className="animate-enter animate-delay-2">Where&apos;s your order?</h2>
       <p className="menu-intro">
@@ -31,7 +42,7 @@ export default function TrackOrderPage() {
       </p>
 
       <div className="panel track-box reveal">
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="field">
             <label htmlFor="orderIdInput">Order ID</label>
             <input
@@ -40,7 +51,10 @@ export default function TrackOrderPage() {
               placeholder="Example: TAZ123456"
               value={orderIdInput}
               onChange={(e) => setOrderIdInput(e.target.value)}
+              onBlur={() => setTouched(true)}
+              aria-invalid={showError}
             />
+            {showError && <span className="field-error">{error}</span>}
           </div>
 
           <button

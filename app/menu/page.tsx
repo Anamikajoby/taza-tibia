@@ -10,7 +10,7 @@ const categories: Category[] = ["All", "Coffee", "Desserts", "Food"];
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
   const [addedId, setAddedId] = useState<number | null>(null);
-  const { addToCart } = useApp();
+  const { addToCart, showToast } = useApp();
 
   const filteredProducts =
     selectedCategory === "All"
@@ -19,6 +19,7 @@ export default function MenuPage() {
 
   const handleAdd = (product: Product) => {
     addToCart(product);
+    showToast(`Added "${product.name}" to your basket.`);
     setAddedId(product.id);
     window.setTimeout(() => {
       setAddedId((prev) => (prev === product.id ? null : prev));
