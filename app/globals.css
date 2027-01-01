@@ -33,6 +33,7 @@ body.dark {
 html {
   scroll-behavior: smooth;
   background: var(--bg);
+  overflow-x: hidden;
 }
 
 body {
@@ -40,6 +41,7 @@ body {
   color: var(--text);
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   line-height: 1.65;
+  overflow-x: hidden;
   transition: background 0.25s, color 0.25s;
 }
 
@@ -141,13 +143,16 @@ nav a.active {
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface2);
   color: var(--text);
   font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cart-nav {
@@ -594,12 +599,15 @@ hr {
 }
 
 .quantity-controls button {
-  width: 27px;
-  height: 27px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface2);
   color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .remove-btn {

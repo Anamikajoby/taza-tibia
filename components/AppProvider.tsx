@@ -33,10 +33,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setCart(readStorage<CartItem[]>("tazaCart", []));
     const savedTheme = window.localStorage.getItem("tazaTheme");
-    if (savedTheme === "dark") {
-      document.body.classList.add("dark");
-      setIsDark(true);
-    }
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+    const shouldBeDark = savedTheme ? savedTheme === "dark" : prefersDark;
+    document.body.classList.toggle("dark", shouldBeDark);
+    setIsDark(shouldBeDark);
   }, []);
 
   const updateCart = (next: CartItem[]) => {

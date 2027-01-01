@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { DELIVERY_FEE, Order, readStorage, saveStorage } from "@/lib/data";
@@ -74,16 +75,14 @@ export default function CartPage() {
           ) : (
             cart.map((item) => (
               <div key={item.id} className="cart-item">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={item.image}
                   alt={item.name}
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    target.onerror = null;
-                    target.src =
-                      "https://placehold.co/200x200/f0e2d2/704b35?text=Food";
-                  }}
+                  width={95}
+                  height={95}
+                  sizes="95px"
+                  loading="lazy"
+                  style={{ objectFit: "cover", borderRadius: 6 }}
                 />
 
                 <div className="cart-item-info">

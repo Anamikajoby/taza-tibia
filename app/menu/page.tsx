@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Category, Product, products } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
@@ -62,19 +63,14 @@ export default function MenuPage() {
         ) : (
           filteredProducts.map((product) => (
           <article key={product.id} className="menu-card">
-            <div className="food-art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="food-art" style={{ position: "relative" }}>
+              <Image
                 src={product.image}
-                alt={product.name}
+                alt={`${product.name} — ${product.description}`}
+                fill
+                sizes="(max-width: 600px) 100vw, (max-width: 1050px) 50vw, 33vw"
+                style={{ objectFit: "cover" }}
                 loading="lazy"
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  target.onerror = null;
-                  target.src = `https://placehold.co/600x400/f0e2d2/704b35?text=${encodeURIComponent(
-                    product.name
-                  )}`;
-                }}
               />
             </div>
 
