@@ -22,17 +22,23 @@ export default function FeedbackPage() {
   const [email, setEmail] = useState("");
   const [rating, setRating] = useState("");
   const [text, setText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    setMessage(
-      `Thank you, ${name.trim()}! We appreciate you taking the time to share your experience.`
-    );
-    setName("");
-    setEmail("");
-    setRating("");
-    setText("");
+    setIsSubmitting(true);
+    const trimmedName = name.trim();
+    window.setTimeout(() => {
+      setMessage(
+        `Thank you, ${trimmedName}! We appreciate you taking the time to share your experience.`
+      );
+      setName("");
+      setEmail("");
+      setRating("");
+      setText("");
+      setIsSubmitting(false);
+    }, 350);
   };
 
   return (
@@ -100,8 +106,19 @@ export default function FeedbackPage() {
               </div>
             </div>
 
-            <button className="btn form-actions" type="submit">
-              Send feedback
+            <button
+              className="btn form-actions"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  Sending...
+                </>
+              ) : (
+                "Send feedback"
+              )}
             </button>
 
             {message && <div className="notice show">{message}</div>}

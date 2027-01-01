@@ -34,6 +34,7 @@ export default function ReservationPage() {
   const [guests, setGuests] = useState("");
   const [occasion, setOccasion] = useState("Just a visit");
   const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [availabilityMsg, setAvailabilityMsg] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
@@ -112,33 +113,37 @@ export default function ReservationPage() {
     }
 
     const reservationId = "RES" + Math.floor(100000 + Math.random() * 900000);
-    reservations.push({
-      id: reservationId,
-      name: trimmedName,
-      phone: trimmedPhone,
-      date,
-      time,
-      guests: guestCount,
-      occasion,
-      notes: notes.trim(),
-    });
-    saveStorage("tazaReservations", reservations);
+    setIsSubmitting(true);
+    window.setTimeout(() => {
+      reservations.push({
+        id: reservationId,
+        name: trimmedName,
+        phone: trimmedPhone,
+        date,
+        time,
+        guests: guestCount,
+        occasion,
+        notes: notes.trim(),
+      });
+      saveStorage("tazaReservations", reservations);
 
-    setConfirmation({
-      id: reservationId,
-      name: trimmedName,
-      guests: guestCount,
-      date,
-      time,
-    });
+      setConfirmation({
+        id: reservationId,
+        name: trimmedName,
+        guests: guestCount,
+        date,
+        time,
+      });
 
-    setName("");
-    setPhone("");
-    setDate("");
-    setTime("");
-    setGuests("");
-    setOccasion("Just a visit");
-    setNotes("");
+      setName("");
+      setPhone("");
+      setDate("");
+      setTime("");
+      setGuests("");
+      setOccasion("Just a visit");
+      setNotes("");
+      setIsSubmitting(false);
+    }, 350);
   };
 
   return (
@@ -263,8 +268,15 @@ export default function ReservationPage() {
               >
                 Check availability
               </button>
-              <button type="submit" className="btn">
-                Confirm reservation
+              <button type="submit" className="btn" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner" aria-hidden="true" />
+                    Confirming...
+                  </>
+                ) : (
+                  "Confirm reservation"
+                )}
               </button>
             </div>
 

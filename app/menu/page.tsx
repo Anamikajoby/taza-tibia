@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Category, Product, products } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
+import EmptyState from "@/components/EmptyState";
 
 const categories: Category[] = ["All", "Coffee", "Desserts", "Food"];
 
@@ -47,7 +48,18 @@ export default function MenuPage() {
       </div>
 
       <div className="menu-grid reveal">
-        {filteredProducts.map((product) => (
+        {filteredProducts.length === 0 ? (
+          <div style={{ gridColumn: "1 / -1" }}>
+            <EmptyState
+              icon="🍽️"
+              title="No items in this category"
+              message="Try viewing all menu items to see what's brewing today."
+              actionLabel="Show all items"
+              onAction={() => setSelectedCategory("All")}
+            />
+          </div>
+        ) : (
+          filteredProducts.map((product) => (
           <article key={product.id} className="menu-card">
             <div className="food-art">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,7 +93,8 @@ export default function MenuPage() {
               </div>
             </div>
           </article>
-        ))}
+          ))
+        )}
       </div>
     </main>
   );

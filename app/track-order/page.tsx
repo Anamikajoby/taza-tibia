@@ -6,15 +6,20 @@ import { Order, readStorage } from "@/lib/data";
 export default function TrackOrderPage() {
   const [orderIdInput, setOrderIdInput] = useState("");
   const [searched, setSearched] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const [foundOrder, setFoundOrder] = useState<Order | null>(null);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const normalized = orderIdInput.trim().toUpperCase();
-    const orders = readStorage<Order[]>("tazaOrders", []);
-    const match = orders.find((item) => item.id === normalized) ?? null;
-    setFoundOrder(match);
-    setSearched(true);
+    setIsSearching(true);
+    window.setTimeout(() => {
+      const normalized = orderIdInput.trim().toUpperCase();
+      const orders = readStorage<Order[]>("tazaOrders", []);
+      const match = orders.find((item) => item.id === normalized) ?? null;
+      setFoundOrder(match);
+      setSearched(true);
+      setIsSearching(false);
+    }, 300);
   };
 
   return (
@@ -38,8 +43,19 @@ export default function TrackOrderPage() {
             />
           </div>
 
-          <button className="btn form-actions" type="submit">
-            Track order
+          <button
+            className="btn form-actions"
+            type="submit"
+            disabled={isSearching}
+          >
+            {isSearching ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                Searching...
+              </>
+            ) : (
+              "Track order"
+            )}
           </button>
         </form>
 

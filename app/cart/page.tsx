@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { DELIVERY_FEE, Order, readStorage, saveStorage } from "@/lib/data";
 import { useApp } from "@/components/AppProvider";
+import EmptyState from "@/components/EmptyState";
 
 export default function CartPage() {
   const { cart, changeQuantity, removeFromCart, clearCart } = useApp();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutInfo, setCheckoutInfo] = useState<{
     empty?: boolean;
     orderId?: string;
@@ -25,21 +27,25 @@ export default function CartPage() {
       return;
     }
 
-    const orderId = "TAZ" + Math.floor(100000 + Math.random() * 900000);
-    const order: Order = {
-      id: orderId,
-      items: cart,
-      total: subtotal + DELIVERY_FEE,
-      status: "Order received",
-      date: new Date().toISOString(),
-    };
+    setIsSubmitting(true);
+    window.setTimeout(() => {
+      const orderId = "TAZ" + Math.floor(100000 + Math.random() * 900000);
+      const order: Order = {
+        id: orderId,
+        items: cart,
+        total: subtotal + DELIVERY_FEE,
+        status: "Order received",
+        date: new Date().toISOString(),
+      };
 
-    const orders = readStorage<Order[]>("tazaOrders", []);
-    orders.push(order);
-    saveStorage("tazaOrders", orders);
+      const orders = readStorage<Order[]>("tazaOrders", []);
+      orders.push(order);
+      saveStorage("tazaOrders", orders);
 
-    clearCart();
-    setCheckoutInfo({ orderId });
+      clearCart();
+      setCheckoutInfo({ orderId });
+      setIsSubmitting(false);
+    }, 350);
   };
 
   return (
@@ -53,13 +59,13 @@ export default function CartPage() {
       <div className="cart-layout reveal">
         <div className="cart-list">
           {cart.length === 0 ? (
-            <div className="empty-cart">
-              <h3>Your basket is empty.</h3>
-              <p>There&apos;s something delicious waiting for you.</p>
-              <Link href="/menu" className="btn">
-                Explore the menu
-              </Link>
-            </div>
+            <EmptyState
+              icon="☕"
+              title="Your basket is empty."
+              message="There's something delicious waiting for you on our menu."
+              actionLabel="Explore the menu"
+              actionHref="/menu"
+            />
           ) : (
             cart.map((item) => (
               <div key={item.id} className="cart-item">
@@ -131,8 +137,16 @@ export default function CartPage() {
             type="button"
             className="btn checkout-btn"
             onClick={handleCheckout}
+            disabled={isSubmitting}
           >
-            Place order
+            {isSubmitting ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                Placing order...
+              </>
+            ) : (
+              "Place order"
+            )}
           </button>
 
           <p className="delivery-note">
