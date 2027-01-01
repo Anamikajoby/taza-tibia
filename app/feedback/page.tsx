@@ -68,7 +68,7 @@ export default function FeedbackPage() {
         ← Back to Welcome
       </Link>
       <div className="eyebrow animate-enter animate-delay-1">We&apos;d love to hear from you</div>
-      <h2 className="animate-enter animate-delay-2">How was your visit?</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>How was your visit?</h1>
       <p className="menu-intro">
         Your thoughts help us make every visit a little better.
       </p>

@@ -179,7 +179,7 @@ export default function ReservationPage() {
         ← Back to Welcome
       </Link>
       <div className="eyebrow animate-enter animate-delay-1">Save yourself a seat</div>
-      <h2 className="animate-enter animate-delay-2">Let&apos;s make a little room for you.</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>Let&apos;s make a little room for you.</h1>
       <p className="menu-intro">
         Planning a catch-up, a quiet coffee or a meal with friends? Reserve a
         table before you arrive.

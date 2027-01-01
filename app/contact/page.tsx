@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Visit Taza Tibia at 12 Rose Street, Fort Kochi, Kerala. Opening hours, phone, email, and directions.",
+};
 
 export default function ContactPage() {
   return (
@@ -7,7 +14,7 @@ export default function ContactPage() {
         ← Back to Welcome
       </Link>
       <div className="eyebrow animate-enter animate-delay-1">Come say hello</div>
-      <h2 className="animate-enter animate-delay-2">Find your way to us.</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>Find your way to us.</h1>
       <p className="menu-intro">
         There&apos;s always a warm cup waiting. We&apos;d love to welcome you.
       </p>

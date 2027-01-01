@@ -19,9 +19,25 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Taza Tibia | A Little Cup of Comfort",
+  title: {
+    default: "Taza Tibia | A Little Cup of Comfort",
+    template: "%s | Taza Tibia",
+  },
   description:
     "A cosy little corner for freshly brewed coffee, comforting food and conversations that last a little longer.",
+  openGraph: {
+    title: "Taza Tibia | A Little Cup of Comfort",
+    description:
+      "Freshly brewed coffee, comforting food and warm company in Fort Kochi.",
+    type: "website",
+    siteName: "Taza Tibia",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Taza Tibia | A Little Cup of Comfort",
+    description:
+      "Freshly brewed coffee, comforting food and warm company in Fort Kochi.",
+  },
 };
 
 export default function RootLayout({

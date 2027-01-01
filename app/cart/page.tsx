@@ -57,7 +57,7 @@ export default function CartPage() {
         ← Back to Menu
       </Link>
       <div className="eyebrow animate-enter animate-delay-1">Your little collection</div>
-      <h2 className="animate-enter animate-delay-2">Your basket.</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>Your basket.</h1>
       <p className="menu-intro">
         Everything you&apos;ve picked, all in one place.
       </p>

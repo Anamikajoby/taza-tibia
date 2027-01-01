@@ -30,7 +30,7 @@ export default function MenuPage() {
   return (
     <main>
       <div className="eyebrow animate-enter animate-delay-1">Fresh from our kitchen</div>
-      <h2 className="animate-enter animate-delay-2">Something good is brewing.</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>Something good is brewing.</h1>
       <p className="menu-intro">
         Take a look around our menu. Find your favourite, or discover something
         new to enjoy.

@@ -36,7 +36,7 @@ export default function TrackOrderPage() {
         ← Back to Welcome
       </Link>
       <div className="eyebrow animate-enter animate-delay-1">A little update</div>
-      <h2 className="animate-enter animate-delay-2">Where&apos;s your order?</h2>
+      <h1 className="animate-enter animate-delay-2" style={{ fontSize: "clamp(32px, 4vw, 46px)", margin: "8px 0 15px" }}>Where&apos;s your order?</h1>
       <p className="menu-intro">
         Enter your order ID to see its demo tracking information.
       </p>
