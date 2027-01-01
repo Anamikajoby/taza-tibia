@@ -37,13 +37,13 @@ export default function FeedbackPage() {
 
   return (
     <main>
-      <div className="eyebrow">We&apos;d love to hear from you</div>
-      <h2>How was your visit?</h2>
+      <div className="eyebrow animate-enter animate-delay-1">We&apos;d love to hear from you</div>
+      <h2 className="animate-enter animate-delay-2">How was your visit?</h2>
       <p className="menu-intro">
         Your thoughts help us make every visit a little better.
       </p>
 
-      <div className="two-col">
+      <div className="two-col reveal">
         <div className="panel">
           <h3>Share your experience</h3>
 

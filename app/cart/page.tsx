@@ -44,13 +44,13 @@ export default function CartPage() {
 
   return (
     <main>
-      <div className="eyebrow">Your little collection</div>
-      <h2>Your basket.</h2>
+      <div className="eyebrow animate-enter animate-delay-1">Your little collection</div>
+      <h2 className="animate-enter animate-delay-2">Your basket.</h2>
       <p className="menu-intro">
         Everything you&apos;ve picked, all in one place.
       </p>
 
-      <div className="cart-layout">
+      <div className="cart-layout reveal">
         <div className="cart-list">
           {cart.length === 0 ? (
             <div className="empty-cart">

@@ -4,7 +4,7 @@ export default function HomePage() {
   return (
     <main>
       <section className="hero">
-        <div className="hero-copy">
+        <div className="hero-copy animate-enter animate-delay-1">
           <div className="eyebrow">Welcome to Taza Tibia</div>
           <h1>
             Slow mornings.
@@ -33,7 +33,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="hero-art">
+        <div className="hero-art animate-enter animate-delay-2">
           <svg
             viewBox="0 0 600 520"
             xmlns="http://www.w3.org/2000/svg"
@@ -95,7 +95,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="features">
+      <div className="features reveal">
         <div className="feature">
           <div className="feature-number">01</div>
           <h3>Made fresh</h3>
@@ -124,7 +124,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="section-head">
+      <div className="section-head reveal">
         <div>
           <div className="eyebrow">A little something</div>
           <h2>Made for your moments</h2>

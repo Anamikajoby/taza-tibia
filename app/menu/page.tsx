@@ -26,8 +26,8 @@ export default function MenuPage() {
 
   return (
     <main>
-      <div className="eyebrow">Fresh from our kitchen</div>
-      <h2>Something good is brewing.</h2>
+      <div className="eyebrow animate-enter animate-delay-1">Fresh from our kitchen</div>
+      <h2 className="animate-enter animate-delay-2">Something good is brewing.</h2>
       <p className="menu-intro">
         Take a look around our menu. Find your favourite, or discover something
         new to enjoy.
@@ -46,7 +46,7 @@ export default function MenuPage() {
         ))}
       </div>
 
-      <div className="menu-grid">
+      <div className="menu-grid reveal">
         {filteredProducts.map((product) => (
           <article key={product.id} className="menu-card">
             <div className="food-art">

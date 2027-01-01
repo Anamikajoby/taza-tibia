@@ -19,13 +19,13 @@ export default function TrackOrderPage() {
 
   return (
     <main>
-      <div className="eyebrow">A little update</div>
-      <h2>Where&apos;s your order?</h2>
+      <div className="eyebrow animate-enter animate-delay-1">A little update</div>
+      <h2 className="animate-enter animate-delay-2">Where&apos;s your order?</h2>
       <p className="menu-intro">
         Enter your order ID to see its demo tracking information.
       </p>
 
-      <div className="panel track-box">
+      <div className="panel track-box reveal">
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label htmlFor="orderIdInput">Order ID</label>

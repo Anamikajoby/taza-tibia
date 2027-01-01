@@ -3,13 +3,13 @@
 export default function ContactPage() {
   return (
     <main>
-      <div className="eyebrow">Come say hello</div>
-      <h2>Find your way to us.</h2>
+      <div className="eyebrow animate-enter animate-delay-1">Come say hello</div>
+      <h2 className="animate-enter animate-delay-2">Find your way to us.</h2>
       <p className="menu-intro">
         There&apos;s always a warm cup waiting. We&apos;d love to welcome you.
       </p>
 
-      <div className="contact-grid">
+      <div className="contact-grid reveal">
         <div className="panel">
           <h3>Visit Taza Tibia</h3>
 

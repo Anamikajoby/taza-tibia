@@ -143,14 +143,14 @@ export default function ReservationPage() {
 
   return (
     <main>
-      <div className="eyebrow">Save yourself a seat</div>
-      <h2>Let&apos;s make a little room for you.</h2>
+      <div className="eyebrow animate-enter animate-delay-1">Save yourself a seat</div>
+      <h2 className="animate-enter animate-delay-2">Let&apos;s make a little room for you.</h2>
       <p className="menu-intro">
         Planning a catch-up, a quiet coffee or a meal with friends? Reserve a
         table before you arrive.
       </p>
 
-      <div className="two-col">
+      <div className="two-col reveal">
         <div className="panel">
           <h3>Table reservation</h3>
           <p className="small-intro">
