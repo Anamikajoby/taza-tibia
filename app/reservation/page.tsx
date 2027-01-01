@@ -1,0 +1,331 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import {
+  Reservation,
+  SLOT_CAPACITY,
+  getToday,
+  readStorage,
+  saveStorage,
+} from "@/lib/data";
+
+const timeSlots = [
+  "09:00 AM",
+  "10:00 AM",
+  "11:00 AM",
+  "12:00 PM",
+  "01:00 PM",
+  "02:00 PM",
+  "03:00 PM",
+  "04:00 PM",
+  "05:00 PM",
+  "06:00 PM",
+  "07:00 PM",
+  "08:00 PM",
+];
+
+const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+export default function ReservationPage() {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [guests, setGuests] = useState("");
+  const [occasion, setOccasion] = useState("Just a visit");
+  const [notes, setNotes] = useState("");
+
+  const [availabilityMsg, setAvailabilityMsg] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    id?: string;
+    name?: string;
+    guests?: number;
+    date?: string;
+    time?: string;
+    error?: string;
+  } | null>(null);
+
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    setMinDate(getToday());
+  }, []);
+
+  const checkAvailability = () => {
+    setConfirmation(null);
+    const guestCount = Number(guests);
+
+    if (!date || !time || !guestCount) {
+      setAvailabilityMsg(
+        "Please choose a date, time and number of guests."
+      );
+      return;
+    }
+
+    if (date < getToday()) {
+      setAvailabilityMsg("Please select today or a future date.");
+      return;
+    }
+
+    const reservations = readStorage<Reservation[]>("tazaReservations", []);
+    const bookedGuests = reservations
+      .filter((item) => item.date === date && item.time === time)
+      .reduce((sum, item) => sum + Number(item.guests), 0);
+
+    const remaining = SLOT_CAPACITY - bookedGuests;
+
+    if (guestCount > remaining || remaining <= 0) {
+      setAvailabilityMsg(
+        "Sorry, there are not enough seats available for this time slot. Please choose another time."
+      );
+    } else {
+      setAvailabilityMsg(
+        `Good news! Reservations are available for ${guestCount} guest(s). ${remaining} seats are currently available before your booking.`
+      );
+    }
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setAvailabilityMsg(null);
+
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const guestCount = Number(guests);
+
+    if (date < getToday()) {
+      setConfirmation({ error: "Please select today or a future date." });
+      return;
+    }
+
+    const reservations = readStorage<Reservation[]>("tazaReservations", []);
+    const bookedGuests = reservations
+      .filter((item) => item.date === date && item.time === time)
+      .reduce((sum, item) => sum + Number(item.guests), 0);
+
+    if (bookedGuests + guestCount > SLOT_CAPACITY) {
+      setConfirmation({
+        error:
+          "Sorry, this time slot no longer has enough seats. Please choose another time.",
+      });
+      return;
+    }
+
+    const reservationId = "RES" + Math.floor(100000 + Math.random() * 900000);
+    reservations.push({
+      id: reservationId,
+      name: trimmedName,
+      phone: trimmedPhone,
+      date,
+      time,
+      guests: guestCount,
+      occasion,
+      notes: notes.trim(),
+    });
+    saveStorage("tazaReservations", reservations);
+
+    setConfirmation({
+      id: reservationId,
+      name: trimmedName,
+      guests: guestCount,
+      date,
+      time,
+    });
+
+    setName("");
+    setPhone("");
+    setDate("");
+    setTime("");
+    setGuests("");
+    setOccasion("Just a visit");
+    setNotes("");
+  };
+
+  return (
+    <main>
+      <div className="eyebrow">Save yourself a seat</div>
+      <h2>Let&apos;s make a little room for you.</h2>
+      <p className="menu-intro">
+        Planning a catch-up, a quiet coffee or a meal with friends? Reserve a
+        table before you arrive.
+      </p>
+
+      <div className="two-col">
+        <div className="panel">
+          <h3>Table reservation</h3>
+          <p className="small-intro">
+            Choose your preferred date, time and party size to check
+            availability.
+          </p>
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="resName">Your name</label>
+                <input
+                  id="resName"
+                  required
+                  placeholder="Full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="resPhone">Phone number</label>
+                <input
+                  id="resPhone"
+                  required
+                  type="tel"
+                  placeholder="Phone number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="resDate">Date</label>
+                <input
+                  id="resDate"
+                  required
+                  type="date"
+                  min={minDate}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="resTime">Preferred time</label>
+                <select
+                  id="resTime"
+                  required
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                >
+                  <option value="">Choose a time</option>
+                  {timeSlots.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="resGuests">Number of guests</label>
+                <select
+                  id="resGuests"
+                  required
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                >
+                  <option value="">Choose guests</option>
+                  {guestOptions.map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? "person" : "people"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="resOccasion">Occasion (optional)</label>
+                <select
+                  id="resOccasion"
+                  value={occasion}
+                  onChange={(e) => setOccasion(e.target.value)}
+                >
+                  <option>Just a visit</option>
+                  <option>Birthday</option>
+                  <option>Friends gathering</option>
+                  <option>Family meal</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div className="field full">
+                <label htmlFor="resNotes">Special requests</label>
+                <textarea
+                  id="resNotes"
+                  placeholder="Any preferences we should know about?"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={checkAvailability}
+              >
+                Check availability
+              </button>
+              <button type="submit" className="btn">
+                Confirm reservation
+              </button>
+            </div>
+
+            {availabilityMsg && (
+              <div className="notice show">{availabilityMsg}</div>
+            )}
+
+            {confirmation && (
+              <div className="notice show">
+                {confirmation.error ? (
+                  confirmation.error
+                ) : (
+                  <>
+                    Your reservation has been confirmed.
+                    <br />
+                    Reservation ID: <strong>{confirmation.id}</strong>
+                    <br />
+                    Name: {confirmation.name}
+                    <br />
+                    Guests: {confirmation.guests}
+                    <br />
+                    Date: {confirmation.date}
+                    <br />
+                    Time: {confirmation.time}
+                  </>
+                )}
+              </div>
+            )}
+          </form>
+        </div>
+
+        <div className="panel">
+          <div className="eyebrow">A few helpful details</div>
+          <h3>Before you visit</h3>
+          <p className="details-intro">
+            We welcome reservations for small gatherings, catch-ups and everyday
+            café visits.
+          </p>
+          <hr />
+
+          <div className="contact-item">
+            <strong>Opening hours</strong>
+            <p>Every day, 9:00 AM – 9:00 PM</p>
+          </div>
+
+          <div className="contact-item">
+            <strong>Reservation capacity</strong>
+            <p>Up to {SLOT_CAPACITY} guests per time slot in this demo.</p>
+          </div>
+
+          <div className="contact-item">
+            <strong>Need to make a change?</strong>
+            <p>Contact us directly and we&apos;ll be happy to help.</p>
+          </div>
+
+          <p className="capacity-note">
+            Availability is calculated using reservations saved in this browser.
+            This demonstration does not connect to a shared booking server.
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
